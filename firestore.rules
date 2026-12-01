@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    function isValidAthleteUserRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.tournamentContext is string && data.tournamentContext.size() >= 2 && data.tournamentContext.size() <= 100 &&
+             data.weightKg is number && data.weightKg >= 35 && data.weightKg <= 160 &&
+             data.heightCm is int && data.heightCm >= 130 && data.heightCm <= 230 &&
+             data.bodyFatPct is number && data.bodyFatPct >= 3 && data.bodyFatPct <= 45 &&
+             data.neatKcal is int && data.neatKcal >= 100 && data.neatKcal <= 2000 &&
+             data.ambientTempC is int && data.ambientTempC >= 0 && data.ambientTempC <= 50 &&
+             data.playingStyle in ['AGGRESSIVE_BASELINER', 'COUNTERPUNCHER', 'SERVE_AND_VOLLEY'] &&
+             data.courtSurface in ['RED_CLAY', 'OUTDOOR_HARD', 'INDOOR_HARD', 'GRASS'] &&
+             data.sweatProfile in ['LOW', 'MODERATE', 'SALTY'] &&
+             data.giSensitivity in ['LOW', 'MODERATE', 'HIGH'] &&
+             data.matchHour is int && data.matchHour >= 0 && data.matchHour <= 23 &&
+             data.matchMinute is int && data.matchMinute >= 0 && data.matchMinute <= 59 &&
+             data.sleepHour is int && data.sleepHour >= 0 && data.sleepHour <= 23 &&
+             data.sleepMinute is int && data.sleepMinute >= 0 && data.sleepMinute <= 59 &&
+             data.trainingLoad in ['REST_ACTIVE_RECOVERY', 'SINGLE_TECHNICAL', 'DOUBLE_SESSION', 'MATCH_DAY', 'TRAVEL_TOURNAMENT'] &&
+             data.language in ['IT', 'EN'] &&
+             data.delayMinutes in [0, 45, 90, 120] &&
+             isBoundedStringList(data.checkedMealIds, 30) &&
+             isBoundedStringList(data.swappedMealIds, 30) &&
+             isBoundedStringList(data.checkedSupplementIds, 30) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'tournamentContext',
+                         'weightKg', 'heightCm', 'bodyFatPct', 'neatKcal', 'ambientTempC',
+                         'playingStyle', 'courtSurface', 'sweatProfile', 'giSensitivity',
+                         'matchHour', 'matchMinute', 'sleepHour', 'sleepMinute',
+                         'trainingLoad', 'language', 'delayMinutes',
+                         'checkedMealIds', 'swappedMealIds', 'checkedSupplementIds',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'tournamentContext',
+                         'weightKg', 'heightCm', 'bodyFatPct', 'neatKcal', 'ambientTempC',
+                         'playingStyle', 'courtSurface', 'sweatProfile', 'giSensitivity',
+                         'matchHour', 'matchMinute', 'sleepHour', 'sleepMinute',
+                         'trainingLoad', 'language', 'delayMinutes',
+                         'checkedMealIds', 'swappedMealIds', 'checkedSupplementIds',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAthleteUserRecord(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidAthleteUserRecord(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'tournamentContext',
+                         'weightKg', 'heightCm', 'bodyFatPct', 'neatKcal', 'ambientTempC',
+                         'playingStyle', 'courtSurface', 'sweatProfile', 'giSensitivity',
+                         'matchHour', 'matchMinute', 'sleepHour', 'sleepMinute',
+                         'trainingLoad', 'language', 'delayMinutes',
+                         'checkedMealIds', 'swappedMealIds', 'checkedSupplementIds',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}

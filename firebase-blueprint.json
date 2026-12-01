@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "AthleteUserRecord": {
+      "title": "AthleteUserRecord",
+      "description": "Authenticated pro/competitive tennis athlete biometric profile, training periodization, and daily protocol state. Client must submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the athlete"
+        },
+        "name": {
+          "type": "string",
+          "description": "Athlete full name (2-60 chars)"
+        },
+        "tournamentContext": {
+          "type": "string",
+          "description": "Current tournament or training block context (2-100 chars)"
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Body weight in kg (35-160)"
+        },
+        "heightCm": {
+          "type": "integer",
+          "description": "Height in cm (130-230)"
+        },
+        "bodyFatPct": {
+          "type": "number",
+          "description": "Body fat percentage (3-45)"
+        },
+        "neatKcal": {
+          "type": "integer",
+          "description": "Daily NEAT kcal (100-2000)"
+        },
+        "ambientTempC": {
+          "type": "integer",
+          "description": "Court ambient temperature in Celsius (0-50)"
+        },
+        "playingStyle": {
+          "type": "string",
+          "enum": ["AGGRESSIVE_BASELINER", "COUNTERPUNCHER", "SERVE_AND_VOLLEY"]
+        },
+        "courtSurface": {
+          "type": "string",
+          "enum": ["RED_CLAY", "OUTDOOR_HARD", "INDOOR_HARD", "GRASS"]
+        },
+        "sweatProfile": {
+          "type": "string",
+          "enum": ["LOW", "MODERATE", "SALTY"]
+        },
+        "giSensitivity": {
+          "type": "string",
+          "enum": ["LOW", "MODERATE", "HIGH"]
+        },
+        "matchHour": {
+          "type": "integer",
+          "description": "Scheduled match start hour (0-23)"
+        },
+        "matchMinute": {
+          "type": "integer",
+          "description": "Scheduled match start minute (0-59)"
+        },
+        "sleepHour": {
+          "type": "integer",
+          "description": "Target sleep hour (0-23)"
+        },
+        "sleepMinute": {
+          "type": "integer",
+          "description": "Target sleep minute (0-59)"
+        },
+        "trainingLoad": {
+          "type": "string",
+          "enum": [
+            "REST_ACTIVE_RECOVERY",
+            "SINGLE_TECHNICAL",
+            "DOUBLE_SESSION",
+            "MATCH_DAY",
+            "TRAVEL_TOURNAMENT"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["IT", "EN"]
+        },
+        "delayMinutes": {
+          "type": "integer",
+          "description": "Rain/match delay minutes (0, 45, 90, 120)"
+        },
+        "checkedMealIds": {
+          "type": "array",
+          "description": "Completed meal slot IDs (max 30)"
+        },
+        "swappedMealIds": {
+          "type": "array",
+          "description": "Swapped meal slot IDs (max 30)"
+        },
+        "checkedSupplementIds": {
+          "type": "array",
+          "description": "Completed supplement IDs (max 30)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "tournamentContext",
+        "weightKg",
+        "heightCm",
+        "bodyFatPct",
+        "neatKcal",
+        "ambientTempC",
+        "playingStyle",
+        "courtSurface",
+        "sweatProfile",
+        "giSensitivity",
+        "matchHour",
+        "matchMinute",
+        "sleepHour",
+        "sleepMinute",
+        "trainingLoad",
+        "language",
+        "delayMinutes",
+        "checkedMealIds",
+        "swappedMealIds",
+        "checkedSupplementIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AthleteUserRecord"
+      },
+      "description": "Per-user private athlete biometric profile and daily nutrition protocol state"
+    }
+  }
+}

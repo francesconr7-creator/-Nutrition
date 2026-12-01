@@ -1,0 +1,6 @@
+{
+  "name": "Court Fuel Pro",
+  "description": "Precision sports nutrition, hydration, and supplementation platform for professional and competitive tennis players.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
